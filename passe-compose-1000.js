@@ -23,9 +23,22 @@ const items = [
 ['Elle [] pleuré et ses yeux [] devenus tout rouges.', ['a','sont']],
 ['Vous [] été en France ? — Oui, en août nous [] été à Cannes. Nous y [] restés pendant deux semaines.', ['avez','avons','sommes']]
 ];
-const gap = (answer,n,i) => '<button class="gap" type="button" aria-label="Открыть ответ в пункте '+n+', пропуск '+(i+1)+'" aria-pressed="false">'+answer+'</button>';
+const agreementItems = [
+['Annette, tu as (fait) [] les courses ? — Pas encore, mais j’ai (rangé) [] l’atelier de mon mari.', ['fait','rangé']],
+['Patrick est (allé) [] à Grasse. Katia y est (allé) [] une semaine plus tard.', ['allé','allée']],
+['J’ai (écrit) [] une lettre à mon copain, mais Victor, lui, n’a pas (répondu) [].', ['écrit','répondu']],
+['Stéphanie a (critiqué) [] sa sœur, Amélie a (pleuré) [].', ['critiqué','pleuré']],
+['Elles ont (pris) [] le métro pour aller au centre-ville.', ['pris']],
+['Tu as (lu) [] <em>Les trois mousquetaires</em>, Marie ? Tu as (vu) [] le film tourné d’après ce livre ?', ['lu','vu']],
+['Les enfants, qu’est-ce qu’ils ont (fait) [] ? Ils sont (resté) [] à la maison, ils ont (regardé) [] la télé ? — Pas du tout ! Ils sont (allé) [] au Bois de Boulogne, ils ont (joué) [] avec leur chien, ils sont (rentré) [] il y a dix minutes.', ['fait','restés','regardé','allés','joué','rentrés']],
+['Les touristes sont (parti) [] à Versailles, mais Madame Fontana est (resté) [], elle est (tombé) [] malade.', ['partis','restée','tombée']],
+['Qu’est-ce que tu as (acheté) [], Jeanne ? — J’ai (acheté) [] une veste pour toi.', ['acheté','acheté']],
+['C’est vous, madame, qui êtes (descendu) [] à l’hôtel Ritz ? — Non, ce sont mes amis qui sont (descendu) [].', ['descendue','descendus']]
+];
+const gap = (answer,n,i,exercise=4) => '<button class="gap" type="button" aria-label="Открыть ответ: упражнение '+exercise+', пункт '+n+', пропуск '+(i+1)+'" aria-pressed="false">'+answer+'</button>';
 document.querySelector('#exercises').innerHTML='<article class="exercise" id="exercise-4"><div class="exercise-head"><div class="number">4.</div><div class="exercise-heading"><h2>Вставьте вспомогательный глагол <em>avoir</em> или <em>être</em>.</h2><a class="source-reference" href="passe-compose-1000-original.html">Исходное задание</a></div></div><div class="exercise-body"><ol class="items">'+items.map(([text,answers],n)=>{let i=0;const rendered=text.replace(/\[\]/g,()=>gap(answers[i],n+1,i++));if(i!==answers.length)throw new Error('Неверное число пропусков в пункте '+(n+1));return '<li lang="fr">'+rendered+'</li>';}).join('')+'</ol></div></article>';
-document.querySelector('#exercise-nav').innerHTML='<a href="#exercise-4"><span>04</span><span>Avoir ou être · 23 пункта</span></a>';
+document.querySelector('#exercises').insertAdjacentHTML('beforeend','<article class="exercise" id="exercise-5"><div class="exercise-head"><div class="number">5.</div><div class="exercise-heading"><h2>Согласуйте <em>participe passé</em>, если это необходимо.</h2><a class="source-reference" href="passe-compose-1000-original.html">Исходное задание</a></div></div><div class="exercise-body"><p class="hint">В скобках — форма из учебника. Нажмите на пропуск, чтобы увидеть полную правильную форму.</p><ol class="items">'+agreementItems.map(([text,answers],n)=>{let i=0;const rendered=text.replace(/\[\]/g,()=>gap(answers[i],n+1,i++,5));if(i!==answers.length)throw new Error('Неверное число пропусков в упражнении 5, пункт '+(n+1));return '<li lang="fr">'+rendered+'</li>';}).join('')+'</ol></div></article>');
+document.querySelector('#exercise-nav').innerHTML='<a href="#exercise-4"><span>04</span><span>Avoir ou être · 23 пункта</span></a><a href="#exercise-5"><span>05</span><span>Accord · 10 пунктов</span></a>';
 const buttons=[...document.querySelectorAll('.gap')];
 function setShown(button,shown){button.classList.toggle('shown',shown);button.setAttribute('aria-pressed',String(shown));}
 function updateProgress(){document.querySelector('#progress').textContent=buttons.filter(b=>b.classList.contains('shown')).length+' из '+buttons.length+' ответов';}
@@ -33,5 +46,5 @@ document.querySelector('#exercises').addEventListener('click',event=>{const butt
 document.querySelector('#toggle-all').addEventListener('click',event=>{const show=event.currentTarget.textContent.includes('Показать');buttons.forEach(b=>setShown(b,show));event.currentTarget.textContent=show?'Скрыть все ответы':'Показать все ответы';updateProgress();});
 const menu=document.querySelector('.sidebar'),menuToggle=document.querySelector('#menu-toggle');
 menuToggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
-document.querySelector('#exercise-nav a').addEventListener('click',()=>{menu.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');});
+document.querySelectorAll('#exercise-nav a').forEach(link=>link.addEventListener('click',()=>{menu.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
 updateProgress();
